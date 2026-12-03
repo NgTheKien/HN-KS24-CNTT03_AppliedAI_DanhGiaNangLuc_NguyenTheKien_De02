@@ -6,7 +6,7 @@ Lớp: HN-KS24-CNTT03
 Repository: https://github.com/NgTheKien/HN-KS24-CNTT03_AppliedAI_DanhGiaNangLuc_NguyenTheKien_De02
 Công cụ AI đã dùng (ví dụ ChatGPT, Gemini, Claude, Copilot): Claude (trợ lý trong trình duyệt Dia)
 
-## 1. Nhật ký dùng AI (Mục 4.4 – tối thiểu 5 dòng, mỗi dòng đủ 4 cột)
+## 1.  Nhật ký dùng AI (Mục 4.4 – tối thiểu 5 dòng, mỗi dòng đủ 4 cột)
 
 | # | Bạn hỏi / giao việc gì cho AI | AI trả lời / sinh ra gì (tóm tắt) | Bạn giữ, sửa hay bỏ – vì sao | Bạn kiểm chứng bằng cách nào (lệnh, test, kết quả) |
 |---|---|---|---|---|
