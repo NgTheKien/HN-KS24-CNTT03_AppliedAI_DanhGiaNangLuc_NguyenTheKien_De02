@@ -45,6 +45,7 @@ public class LlmClient {
         this.model = model;
         this.timeoutSeconds = timeoutSeconds;
         this.http = HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
                 .connectTimeout(Duration.ofSeconds(timeoutSeconds))
                 .build();
     }
