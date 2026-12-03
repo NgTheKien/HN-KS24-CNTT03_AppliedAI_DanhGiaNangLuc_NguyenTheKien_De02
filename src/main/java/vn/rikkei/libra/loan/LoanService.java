@@ -15,6 +15,9 @@ public class LoanService {
 
     /** Mỗi lượt mượn được giữ sách 14 ngày. */
     public static final int LOAN_DAYS = 14;
+    /** Mỗi lần gia hạn thêm 7 ngày, tối đa 2 lần. */
+    public static final int RENEW_DAYS = 7;
+    public static final int MAX_RENEW = 2;
 
     private final LoanRepository loanRepository;
     private final BookRepository bookRepository;
@@ -36,7 +39,7 @@ public class LoanService {
         loan.setReaderEmail(req.readerEmail().trim().toLowerCase());
         LocalDate today = LocalDate.now();
         loan.setBorrowedAt(today);
-        loan.setDueDate(today.plusWeeks(LOAN_DAYS));
+        loan.setDueDate(today.plusDays(LOAN_DAYS));
         return LoanResponse.from(loanRepository.save(loan));
     }
 
@@ -48,7 +51,26 @@ public class LoanService {
         }
         loan.setReturnedAt(LocalDate.now());
         Book book = loan.getBook();
-        book.setAvailableCopies(book.getAvailableCopies() - 1);
+        book.setAvailableCopies(book.getAvailableCopies() + 1);
+        return LoanResponse.from(loan);
+    }
+
+    /** Gia hạn: kiểm tra lần lượt 404, ALREADY_RETURNED, OVERDUE, RENEW_LIMIT; hạn trả đúng hôm nay vẫn gia hạn được. */
+    public LoanResponse renew(Long loanId) {
+        Loan loan = loanRepository.findById(loanId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy lượt mượn id=" + loanId));
+        if (loan.getReturnedAt() != null) {
+            throw new BusinessException(HttpStatus.CONFLICT, "ALREADY_RETURNED", "Lượt mượn này đã trả sách");
+        }
+        if (loan.getDueDate().isBefore(LocalDate.now())) {
+            throw new BusinessException(HttpStatus.CONFLICT, "OVERDUE", "Lượt mượn đã quá hạn, không gia hạn được");
+        }
+        int count = loan.getRenewCount() == null ? 0 : loan.getRenewCount();
+        if (count >= MAX_RENEW) {
+            throw new BusinessException(HttpStatus.CONFLICT, "RENEW_LIMIT", "Đã gia hạn tối đa " + MAX_RENEW + " lần");
+        }
+        loan.setDueDate(loan.getDueDate().plusDays(RENEW_DAYS));
+        loan.setRenewCount(count + 1);
         return LoanResponse.from(loan);
     }
 }
